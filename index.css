@@ -64,3 +64,26 @@ user-select: none;
     
 transform:scale(-2)
 }
+
+#buttons .ext{
+        list-style-type: none;
+    height : 5rem;
+    width :5rem;
+    display:flex;
+    align-items: center;
+    justify-content: center;
+   background-color: rgb(104, 223, 223);
+   border-radius: 5px;
+   box-shadow: 0 2px 2px 2px;
+transition:all 2s ease;
+user-select: none;
+}
+#buttons .ext:active{
+    transform: scale(-2);
+}
+.display{
+   text-align: end;
+   color:rgb(0, 0, 0);
+   font-weight:900;
+   font-size: xx-large;
+}
