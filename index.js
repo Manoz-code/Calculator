@@ -1,83 +1,60 @@
-console.log("welcome to the calculator");
+console.log("optimaized");
 
+const buttons = document.querySelector("#buttons");
+const resultBtn = document.querySelector(".result");
 const display = document.querySelector("#display");
-const btnsContainer = document.querySelector("#buttons");
-const displayResult = document.querySelector(".result");
-const clear = document.querySelector(".clear");
+const clearBtn = document.querySelector(".clear")
 
-let finalResult;
-let operandsStore = [];
-const operators = ["+","-","*","/"];
-const definedOperators = {
-    "+" : (a,b) => a+b,
-    "-" : (a,b) => a-b,
-    "*" : (a,b) => a*b,
-    "/" : (a,b)=> a/b,
+const operands = [];
+const precedence = [["*","/","%"],["+","-"]];
+const calcDefination = {
+    "*" : (a,b) => a * b,
+    "/" : (a,b) => a / b,
+    "%" : (a,b) => a % b,
+    "+" : (a,b) => a + b,
+    "-" : (a,b) => a - b,
 }
-
+let finalResult;
 
 function handleClear(){
-    finalResult = "";
+display.textContent = "";
+operands.length = 0;
+}
+
+function handleResult(){
     display.textContent = "";
-    operandsStore = [];
+    display.textContent = finalResult;
 
 }
-function handleDisplay(res){
-    display.textContent = res.toString();
-}
-
 function handleCalculation(nums){
-  let splitOprands = nums.split(/([+\-\*\/%])/);
+   let splitedNums = nums.split(/([+\-*/%])/);
+
+   for (let op of precedence ){
+       for(let i = 0; i < splitedNums.length; i++){
+        let left = Number(splitedNums[i - 1]);
+        let operator = splitedNums[i];
+        let right = Number(splitedNums[i + 1]);
+        if(op.includes(operator)){
+           let res = calcDefination[operator](left,right);
+           splitedNums.splice(i-1,3,res);
+           i--
+
+        }
+       }
+   }
+  finalResult = splitedNums.join("");
+}
+function handleBtn(e){
+const btns = e.target.closest(".btn");
+if(!btns) return;
+operands.push(btns.textContent);
+ const nums = operands.join("");
+ display.textContent= nums;
+ display.className = "display";
+  handleCalculation(nums);
  
-    
-    for (let i = 1; i < splitOprands.length -1; i++){
-        if(splitOprands[i]=== "*" || splitOprands[i] === "/" || splitOprands[i] === "%"){
-           let result = definedOperators[splitOprands[i]](Number(splitOprands[i-1]),Number(splitOprands[i+1]));
-            splitOprands.splice(i - 1,3,result);
-            i--;
-        }
-      
-    }
-
-    for (let i = 1; i < splitOprands.length -1; i++){
-          if(splitOprands[i] === "+" || splitOprands[i] === "-"){
-            let result = definedOperators[splitOprands[i]](Number(splitOprands[i-1]), Number(splitOprands[i+1]));
-            splitOprands.splice(i-1,3,result);
-            i--
-        }
-    }
-
-  finalResult = splitOprands
-  
 }
 
-
-function handleNum(e){
-    let btn = e.target.closest(".btn");
-
-    if(!btn) return 
-let operands =btn.textContent;
-
-if(!operands) return;
-
-let lastElm = operandsStore[operandsStore.length - 1];
-
-if(operandsStore.length === 0 && operators.includes(operands))return;
-
-if(operators.includes(lastElm) && operators.includes(operands)) return;
-
-operandsStore.push(operands);
-let displayOperands = operandsStore.join("");
-display.className = "display";
-display.textContent= displayOperands;
-
-handleCalculation(displayOperands);
-}
-
-  
-displayResult.addEventListener("click",()=>{
-    handleDisplay(finalResult)
- 
-});
-btnsContainer.addEventListener("click",handleNum);
-clear.addEventListener("click",handleClear);
+buttons.addEventListener("click",handleBtn );
+resultBtn.addEventListener("click",handleResult);
+clearBtn.addEventListener("click",handleClear);
